@@ -173,7 +173,7 @@ local globalFadeOptions = {
 	notMaxHealth = {
 		name = L["Not Max Health"],
 		order = 50,
-		hidden = function() return E.Retail end,
+		hidden = function() return E.Modern end,
 	},
 	playerCasting = {
 		name = L["Player Casting"],
