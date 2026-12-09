@@ -9,3 +9,12 @@ manual-changelog:
 move-folders:
     ElvUI_ActionBarBuddy/ElvUI_ActionBarBuddy: ElvUI_ActionBarBuddy
 enable-toc-creation: yes
+
+ignore:
+  - .github
+  - .gitignore
+  - .vscode
+  - README.md
+  - CHANGELOG.md
+  - tests
+  - .release
