@@ -36,6 +36,17 @@ local DONATOR_STRING = table.concat(DONATORS, '|n')
 local DEVELOPER_STRING = table.concat(DEVELOPERS, '|n')
 local TESTER_STRING = table.concat(TESTERS, '|n')
 
+local function SetTristateTrigger(info, value)
+	local barName = info[#info-2]
+	E.db.abb[barName][info[#info-1]][info[#info]] = (value and 2) or (value == nil and 1) or 0
+
+	if barName == 'global' then
+		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
+	else
+		ABB:RefreshFadeParent(barName, 'UPDATING_OPTIONS')
+	end
+end
+
 local globalFadeOptions = {
 	hasFocus = {
 		name = L["Has Focus"],
@@ -61,7 +72,7 @@ local globalFadeOptions = {
 		order = 50,
 		tristate = true,
 		get = function(info) local value = E.db.abb[info[#info-2]][info[#info-1]][info[#info]] if value == 2 then return true elseif value == 1 then return nil else return false end end,
-		set = function(info, value) E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = (value and 2) or (value == nil and 1) or 0 if info[#info-2] == 'global' then for barName in pairs(AB.handledBars) do ABB:FadeParent_OnEvent('UPDATING_OPTIONS', barName) end else ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-2]) end end,
+		set = SetTristateTrigger,
 	},
 	inVehicle = {
 		name = L["In Vehicle"],
@@ -149,7 +160,7 @@ local globalFadeOptions = {
 		order = 50,
 		tristate = true,
 		get = function(info) local value = E.db.abb[info[#info-2]][info[#info-1]][info[#info]] if value == 2 then return true elseif value == 1 then return nil else return false end end,
-		set = function(info, value) E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = (value and 2) or (value == nil and 1) or 0 if info[#info-2] == 'global' then for barName in pairs(AB.handledBars) do ABB:FadeParent_OnEvent('UPDATING_OPTIONS', barName) end else ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-2]) end end,
+		set = SetTristateTrigger,
 	},
 	isDragonRiding = {
 		name = L["Is Dragonriding"],
@@ -199,8 +210,7 @@ local ToggleTriggers = function(bar, overRide)
 
 		db[triggerKey] = value
 	end
-	for barName in pairs(AB.handledBars) do ABB:FadeParent_OnEvent('UPDATING_OPTIONS', barName) end
-	for _, barName in pairs(bars) do ABB:FadeParent_OnEvent('UPDATING_OPTIONS', barName) end
+	ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
 end
 
 local function CreateBarOptions(barKey)
@@ -309,14 +319,23 @@ local function configTable()
 	local Global = ACH:Group(L["Global"], nil, 1, 'tree', nil, nil)
 	ActionBarBuddy.args.global = Global
 
-	Global.args.globalFadeAlpha = ACH:Range(L["Global Fade Transparency"], L["Transparency level when not in combat, no target exists, full health, not casting, and no focus target exists."], 3, { min = 0, max = 1, step = 0.01, isPercent = true }, nil, function(info) return E.db.abb.global[info[#info]] end, function(info, value) E.db.abb.global[info[#info]] = value for barName in pairs(AB.handledBars) do ABB.fadeParentTable[barName]:SetAlpha(1-value) end ABB.fadeParentTable.barPet:SetAlpha(1-value) end)
+	Global.args.globalFadeAlpha = ACH:Range(L["Global Fade Transparency"], L["Transparency level when not in combat, no target exists, full health, not casting, and no focus target exists."], 3, { min = 0, max = 1, step = 0.01, isPercent = true }, nil, function(info) return E.db.abb.global[info[#info]] end, function(info, value)
+		E.db.abb.global[info[#info]] = value
+		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
+	end)
 	Global.args.spacer1 = ACH:Spacer(10, 'full')
 	Global.args.desc = ACH:Description(L["The options that are enabled by default, that can be found in the |cffFFD100Override Display Triggers|r section, are the triggers that ElvUI uses by default. As long as you enable |cffFFD100Inherit Global Fade|r for each bar in the |cffFFD100Bar Settings|r section, the bars should behave as they do with ElvUI's |cffFFD100Inherit Global Fade|r option."], 11, 'medium')
 
-	Global.args.displayTriggers = ACH:Group(L["Override Display Triggers"], nil, 20, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value) E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = value for barName in pairs(AB.handledBars) do AB:PositionAndSizeBar(barName) ABB:FadeParent_OnEvent('UPDATING_OPTIONS', barName) end end)
+	Global.args.displayTriggers = ACH:Group(L["Override Display Triggers"], nil, 20, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value)
+		E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = value
+		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
+	end)
 	Global.args.displayTriggers.inline = true
 
-	Global.args.displayTriggers.args['modifier'] = ACH:Group(L["Modifiers"], nil, 90, nil, function(info) return E.db.abb[info[#info-3]][info[#info-2]][info[#info]] end, function(info, value) E.db.abb[info[#info-3]][info[#info-2]][info[#info]] = value for barName in pairs(AB.handledBars) do ABB:FadeParent_OnEvent('UPDATING_OPTIONS', barName) end end, nil, function() return E.Classic end)
+	Global.args.displayTriggers.args['modifier'] = ACH:Group(L["Modifiers"], nil, 90, nil, function(info) return E.db.abb[info[#info-3]][info[#info-2]][info[#info]] end, function(info, value)
+		E.db.abb[info[#info-3]][info[#info-2]][info[#info]] = value
+		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
+	end, nil, function() return E.Classic end)
 	Global.args.displayTriggers.args['modifier'].inline = true
 
 	for option, info in next, globalFadeOptions do
