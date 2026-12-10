@@ -537,6 +537,9 @@ local function SetupFadeEvents()
 	frame:RegisterUnitEvent('UNIT_SPELLCAST_CHANNEL_START', 'player')
 	frame:RegisterUnitEvent('UNIT_SPELLCAST_CHANNEL_STOP', 'player')
 	frame:RegisterUnitEvent('UNIT_HEALTH', 'player')
+	if not E.Modern then
+		frame:RegisterUnitEvent('UNIT_MAXHEALTH', 'player')
+	end
 
 	if not E.Classic then
 		frame:RegisterEvent('PLAYER_FOCUS_CHANGED')
