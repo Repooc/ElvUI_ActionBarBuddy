@@ -3,8 +3,10 @@ local EP = LibStub('LibElvUIPlugin-1.0')
 local AB = E.ActionBars
 local AddOnName, Engine = ...
 
-local IsPossessBarVisible, HasOverrideActionBar = IsPossessBarVisible, HasOverrideActionBar
-local GetOverrideBarIndex, GetVehicleBarIndex, GetTempShapeshiftBarIndex = GetOverrideBarIndex, GetVehicleBarIndex, GetTempShapeshiftBarIndex
+local HasOverrideActionBar = (C_ActionBar and C_ActionBar.HasOverrideActionBar) or HasOverrideActionBar
+local GetOverrideBarIndex = (C_ActionBar and C_ActionBar.GetOverrideBarIndex) or GetOverrideBarIndex
+local GetVehicleBarIndex = (C_ActionBar and C_ActionBar.GetVehicleBarIndex) or GetVehicleBarIndex
+local GetTempShapeshiftBarIndex = (C_ActionBar and C_ActionBar.GetTempShapeshiftBarIndex) or GetTempShapeshiftBarIndex
 local UnitCastingInfo, UnitChannelInfo = UnitCastingInfo, UnitChannelInfo
 local UnitExists, UnitAffectingCombat = UnitExists, UnitAffectingCombat
 local UnitHealth, UnitHealthMax = UnitHealth, UnitHealthMax
