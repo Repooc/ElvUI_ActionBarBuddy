@@ -1,45 +1,57 @@
 [![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub Repo stars](https://img.shields.io/github/stars/repooc/ElvUI_ActionBarBuddy?style=for-the-badge&logo=github)](https://github.com/Repooc/ElvUI_ActionBarBuddy)
 
-# **ActionBar Buddy *(ElvUI Plugin)***
+# ActionBar Buddy (ElvUI Plugin)
+
 [![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/614378?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/actionbar-buddy-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/614378?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/actionbar-buddy-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_ActionBarBuddy?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_ActionBarBuddy/tags)
 
-<!-- [![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged)  -->
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/Repooc?style=for-the-badge&logo=github)](https://github.com/sponsors/Repooc) [![Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Drepoocreforged%26type%3Dpatrons&style=for-the-badge)](https://patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged) 
+**Choose when your action bars appear.** ActionBar Buddy expands on ElvUI's fading options with shared display triggers and individual settings for each bar. Keep your bars visible when you need them and fade them when you don't.
 
+Requires **ElvUI** with its **ActionBars** module enabled. Supports official WoW versions supported by ElvUI, including Retail, Classic variants, Wrath (Titan Reforged), and Forever. Available options vary by client.
 
-# **Version 2.0 Rewrite Released**
+## Features
 
-With the new 2.0 version, settings will be reset as the addon has a bit more to it now and doesn't work exactly like it did before. Hopefully this general break down can get you started! 
+- **Shared or custom triggers:** Use one set of Global display triggers across your bars, or enable Custom Triggers for individual bars.
+- **Numbered, pet, and stance bars:** Configure fading for ElvUI's action bars, pet bar, and stance bar.
+- **Flexible display conditions:** Choose from combat, mouseover, casting, target/focus, health, taxi, vehicle, possession, location, and spellbook/talent conditions where available.
+- **Grouped mouseover:** Hovering a participating bar, button, or spell flyout reveals other participating bars with Mouseover enabled.
+- **Separate shown and faded opacity:** Set Global Fade Transparency for inactive bars. Enable Use Bar Alpha to use a bar's ElvUI Alpha setting when a trigger is active.
+- **Retail skyriding controls:** Choose which bars appear while skyriding. Remove Dragon Override lets Bar 1 keep its normal paging instead of automatically switching to the skyriding action page.
 
-**Notable Changes:**
-* ***ActionBar Buddy*** no longers uses ElvUI's Inherit Global Fade option in the bar's section in the main ElvUI's settings. It now has it's own option in the Bar Settings section in ActionBar Buddy's settings.
-* ***ActionBar Buddy*** no longers uses ElvUI's Global Fade Transparency slider option in the General section ElvUI's ActionBars section to determine the value. It can be found in the Global section in ActionBar Buddy's settings.
-* If you would like to get back to the same functionality before the rewrite, all you have to do is;
-    - Open ElvUI Options
-    - Navigate to: Repooc Reforged Plugins -> ActionBar Buddy -> Bar Settings
-    - Go to each bar and enable ***ActionBar Buddy's*** Inherit Global Fade option as ElvUI's is no longer used when you enable this one.
-    - While you are doing the step above, ensure Custom Triggers is disabled. Doing so will ensure the triggers on the Global tab will control the bars visibility, just like it was before the rewrite.
-    - After you have enabled Inherit Global Fade on the bars that had it before and made sure Custom Triggers are disabled, go to the Global tab and adjust the triggers and Global Fade Transparency slider.
-    - Congratulation's, you now reproduced the same effects as before the rewrite! You should take some time with the Custom Triggers on some bars as it can yield some nice and clean looking UI!
+## Getting started
 
-Did you ever use ElvUI's Inherit Global Fade option and wish that it would not trigger and show all the bars when you were Dragon Riding (aka Dynamic Flight) but instead, have only bar 1 to become fully visible when you get on the Dragon Riding mount? You can do that! With ***ActionBar Buddy's*** Inherit Global Fade option (not ElvUI's built in one), you can pick and choose if the bars share the same triggers, or some have custom triggers set, while the others share the global setting!
+1. Open ElvUI's options with `/ec`.
+2. Go to **Repooc Reforged Plugins > ActionBar Buddy > Bar Settings**.
+3. Turn on **Enable ActionBar Buddy Fading** for each bar you want the plugin to control.
+4. Leave **Custom Triggers** disabled to use the shared settings under **Global > Display Triggers**.
+5. Choose your Global triggers and adjust **Global Fade Transparency**. A value of **0%** is fully opaque; **100%** is fully transparent.
+6. For a bar that needs different conditions, enable **Custom Triggers** and configure its **Custom Display Triggers**.
 
-***ActionBar Buddy*** is the solution! This ElvUI plugin allows you to focus on what matters by letting you take more control over what ElvUI's Inherit Global Fade gave you so you can set bars to react on a select few events instead of all of the ones ElvUI does. Take that control of your bars now and download ***ActionBar Buddy***!
+Any active display trigger reveals a bar. When none are active, Global Fade Transparency applies, including on bars with Custom Triggers enabled. ElvUI's bar visibility conditions still apply.
 
-### Features:
-- **Highly Customizable (If Needed):** The main options are all located in ActionBar Buddy's section once you navigate to the Repooc Reforged Plugins section at the bottom of the navigation bar in ElvUI's configuration window.
-- **Control Over The Triggers:** You can now have those bars show on mouseover or combat, not one or the other! You have a bit more freedom to do what you like with your bars without cluttering your screen and show when you really need them to.
+While ActionBar Buddy fading is enabled for a bar, the plugin controls its fading. ElvUI's own Mouseover and Inherit Global Fade settings resume when you disable the plugin's fading for that bar.
 
-### Future Updates:
-I strive to keep ActionBar Buddy up to everyone's needs. While I welcome and value your feedback, please understand that not all suggestions may be implemented. I'll carefully consider each idea for additional customization options and features, ensuring that any future updates align with the essence of this plugin which is aimed at making the current triggers that ElvUI sets, to be optional.
+### Give Bar 1 its own skyriding trigger
 
-Your input is crucial in shaping the journey of this addon. Thank you for being part of the community driving its growth!
+Enable ActionBar Buddy fading on the bars you want to manage. Disable **Is Dragonriding** in the Global triggers, then enable **Custom Triggers** and **Is Dragonriding** for Bar 1. Other enabled conditions, such as combat or mouseover, can still reveal the remaining bars.
 
-*Note: Ensure you have ElvUI installed for functionality.*
+### Location and spellbook modifiers
 
-Download now and get what you deserve!
+- **Instance:** Select the locations where the trigger applies. With no location modifiers selected, it applies inside supported instances. Select **Open World** to include areas outside instances.
+- **Player Spells Opened:** On clients with the modern player-spells window, select spellbook, specialization, or talent panels. With no panel modifiers selected, any of those panels qualifies.
+- **Combat and Taxi:** Cycle through the three choices to show bars in that state, outside that state, or ignore the condition.
 
-![Demo Image](https://cdn-images.repoocreforged.dev/ActionBarBuddy/Config1.png)
-![Demo Image](https://cdn-images.repoocreforged.dev/ActionBarBuddy/Config2.png)
+## Support and feedback
 
-![Alt](https://repobeats.axiom.co/api/embed/4af3f679c1bcd3227fed14010db807a55fc72420.svg "Repobeats analytics image")
+Found an issue or have a suggestion? Include your WoW version, ElvUI version, ActionBar Buddy version, and the steps needed to reproduce the issue. Lua errors and screenshots are helpful too.
+
+- [Discord](https://repoocreforged.dev/discord)
+- [Issue tracker](https://github.com/Repooc/ElvUI_ActionBarBuddy/issues)
+- [Wago](https://addons.wago.io/addons/actionbar-buddy-elvui-plugin)
+- [CurseForge](https://www.curseforge.com/wow/addons/actionbar-buddy-elvui-plugin)
+
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/Repooc?style=for-the-badge&logo=github)](https://github.com/sponsors/Repooc) [![Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Drepoocreforged%26type%3Dpatrons&style=for-the-badge)](https://patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged)
+
+## Screenshots
+
+![ActionBar Buddy configuration overview](https://cdn-images.repoocreforged.dev/ActionBarBuddy/Config1.png)
+![ActionBar Buddy bar settings](https://cdn-images.repoocreforged.dev/ActionBarBuddy/Config2.png)
