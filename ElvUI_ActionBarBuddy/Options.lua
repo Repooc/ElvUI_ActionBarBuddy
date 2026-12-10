@@ -402,7 +402,7 @@ local function configTable()
 	local bar = E.Options.args.actionbar.args.playerBars.args.bar1
 	bar.args.abbuddy = ACH:Group(L["|cff00FF98ActionBar|r |cffA330C9Buddy|r"], nil, 3, nil, nil, nil, nil, not E.Retail)
 	bar.args.abbuddy.guiInline = true
-	bar.args.abbuddy.args.removeDragonOverride = ACH:Toggle(L["Remove Dragon Override"], nil, 1, nil, nil, nil, function(info) return E.db.abb[info[#info]] end, function(info, value) E.db.abb[info[#info]] = value ABB:UpdateDragonRiding() end)
+	bar.args.abbuddy.args.removeDragonOverride = ACH:Toggle(L["Remove Dragon Override"], L["Keep Bar 1 on its normal action page while skyriding. Vehicle, possess, shapeshift, and manual paging keep ElvUI's default priority."], 1, nil, nil, nil, function(info) return E.db.abb[info[#info]] end, function(info, value) E.db.abb[info[#info]] = value ABB:UpdateDragonRiding() end)
 end
 
 tinsert(ABB.Configs, configTable)

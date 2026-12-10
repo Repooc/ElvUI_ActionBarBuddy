@@ -4,9 +4,6 @@ local AB = E.ActionBars
 local AddOnName, Engine = ...
 
 local HasOverrideActionBar = (C_ActionBar and C_ActionBar.HasOverrideActionBar) or HasOverrideActionBar
-local GetOverrideBarIndex = (C_ActionBar and C_ActionBar.GetOverrideBarIndex) or GetOverrideBarIndex
-local GetVehicleBarIndex = (C_ActionBar and C_ActionBar.GetVehicleBarIndex) or GetVehicleBarIndex
-local GetTempShapeshiftBarIndex = (C_ActionBar and C_ActionBar.GetTempShapeshiftBarIndex) or GetTempShapeshiftBarIndex
 local UnitCastingInfo, UnitChannelInfo = UnitCastingInfo, UnitChannelInfo
 local UnitExists, UnitAffectingCombat = UnitExists, UnitAffectingCombat
 local UnitHealth, UnitHealthMax = UnitHealth, UnitHealthMax
@@ -51,12 +48,13 @@ local specialBars = {
 	'barPet',
 	'stanceBar',
 }
+local bar1Conditions
 function ABB:UpdateDragonRiding()
-	local fullConditions = format('[overridebar] %d; [vehicleui][possessbar] %d;', GetOverrideBarIndex(), GetVehicleBarIndex()) or ''
+	bar1Conditions = bar1Conditions or AB.barDefaults.bar1.conditions
 	if E.db.abb.removeDragonOverride then
-		AB.barDefaults.bar1.conditions = fullConditions..format('[shapeshift] %d; [bar:2] 2; [bar:3] 3; [bar:4] 4; [bar:5] 5; [bar:6] 6;', GetTempShapeshiftBarIndex())
+		AB.barDefaults.bar1.conditions = gsub(bar1Conditions, '%[bonusbar:5%]%s+11;', '')
 	else
-		AB.barDefaults.bar1.conditions = fullConditions..format('[bonusbar:5] 11; [shapeshift] %d; [bar:2] 2; [bar:3] 3; [bar:4] 4; [bar:5] 5; [bar:6] 6;', GetTempShapeshiftBarIndex())
+		AB.barDefaults.bar1.conditions = bar1Conditions
 	end
 	AB:PositionAndSizeBar('bar1')
 end

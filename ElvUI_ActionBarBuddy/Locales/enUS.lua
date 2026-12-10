@@ -23,6 +23,7 @@ L["Transparency level when not in combat, no target exists, full health, not cas
 L["Wago Page"] = true
 
 -- ActionBar Buddy fading settings and help text.
+L["Keep Bar 1 on its normal action page while skyriding. Vehicle, possess, shapeshift, and manual paging keep ElvUI's default priority."] = true
 L["Custom Display Triggers"] = true
 L["Display Triggers"] = true
 L["Enable ActionBar Buddy Fading"] = true
