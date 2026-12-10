@@ -527,6 +527,9 @@ function ABB:PositionAndSizeBar(barNum)
 	local bar = AB.handledBars[barNum]
 	if not bar or not db then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable[barNum]) or E.UIParent)
+	-- ABB fades the parent; ElvUI's flyout handlers must not fade the bar itself.
+	bar.mouseover = false
+	E:UIFrameFadeRemoveFrame(bar)
 	bar:SetAlpha(1)
 
 	bar:SetFrameStrata(AB.db[barNum].frameStrata or 'LOW')
@@ -545,6 +548,8 @@ function ABB:PositionAndSizeBarPet()
 	local bar = _G.ElvUI_BarPet
 	if not bar then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.barPet) or E.UIParent)
+	bar.mouseover = false
+	E:UIFrameFadeRemoveFrame(bar)
 	bar:SetAlpha(1)
 	UpdateBarMouseoverHooks(bar, true)
 	ABB:RefreshFadeParent('barPet', 'UPDATING_OPTIONS')
@@ -558,6 +563,8 @@ function ABB:PositionAndSizeBarShapeShift()
 	local bar = _G.ElvUI_StanceBar
 	if not bar then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.stanceBar) or E.UIParent)
+	bar.mouseover = false
+	E:UIFrameFadeRemoveFrame(bar)
 	bar:SetAlpha(1)
 	UpdateBarMouseoverHooks(bar, true)
 	ABB:RefreshFadeParent('stanceBar', 'UPDATING_OPTIONS')
