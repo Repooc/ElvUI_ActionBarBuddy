@@ -105,6 +105,7 @@ function ABB:ToggleFade(barName)
 end
 
 function ABB:UpdateOptions()
+	ABB:CheckDB()
 	if DeferOptionsUpdate() then
 		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
 		return
@@ -663,17 +664,23 @@ function ABB:HookBlizzardWindows(event, addon)
 	RefreshWindowTriggers()
 end
 
-local function CheckDB()
-	for i = 1, 10 do if type(E.db.abb['bar'..i].displayTriggers.inInstance) ~= 'boolean' then E.db.abb['bar'..i].displayTriggers.inInstance = P.abb['bar'..i].displayTriggers.inInstance end end
-	for i = 13, 15 do if type(E.db.abb['bar'..i].displayTriggers.inInstance) ~= 'boolean' then E.db.abb['bar'..i].displayTriggers.inInstance = P.abb['bar'..i].displayTriggers.inInstance end end
-	for _, barName in ipairs(specialBars) do if type(E.db.abb[barName].displayTriggers.inInstance) ~= 'boolean' then E.db.abb[barName].displayTriggers.inInstance = P.abb[barName].displayTriggers.inInstance end end
+function ABB:CheckDB()
+	if not E.db.abb then return end
+	for scope, defaults in pairs(P.abb) do
+		if type(defaults) == 'table' and defaults.displayTriggers then
+			local db = E.db.abb[scope]
+			if db and db.displayTriggers and type(db.displayTriggers.inInstance) ~= 'boolean' then
+				db.displayTriggers.inInstance = defaults.displayTriggers.inInstance
+			end
+		end
+	end
 end
 
 function ABB:Initialize()
 	EP:RegisterPlugin(AddOnName, GetOptions, nil, ABB.versionString)
 	if not AB.Initialized then return end
 
-	CheckDB()
+	ABB:CheckDB()
 
 	SetupFadeParents()
 	SetupFadeEvents()
