@@ -440,19 +440,6 @@ do
 		local barDB = E.db.abb[barName]
 		if not barDB or not barDB.inheritGlobalFade then return false end
 
-		if event == 'PLAYER_CAN_GLIDE_CHANGED' then
-			local dragonbar = SecureCmdOptionParse('[bonusbar:5] 1; 0')
-			if (arg1 and (dragonbar == '0')) or (not arg1 and (dragonbar == '1')) then
-				arg1 = false
-			end
-
-			canGlide = arg1 and not IsPassenger()
-		end
-
-		if event == 'LOADING_SCREEN_DISABLED' or event == 'TAXIMAP_OPENED' or event == 'TAXIMAP_CLOSED' then
-			canGlide = false
-		end
-
 		local db = ABB:GetTriggerDB(barName)
 		local possessbar = SecureCmdOptionParse('[possessbar] 1; 0')
 		local _, instanceType = GetInstanceInfo()
@@ -501,14 +488,18 @@ do
 	end
 
 	function ABB:FadeParent_OnEvent(event, arg1)
-		if self == ABB or not self.bar then
-			-- Per-bar options can change whether a hovered bar contributes to the group.
-			ABB:RefreshAllFadeParents(event, arg1)
+		if event == 'PLAYER_CAN_GLIDE_CHANGED' then
+			local dragonbar = SecureCmdOptionParse('[bonusbar:5] 1; 0')
+			if (arg1 and (dragonbar == '0')) or (not arg1 and (dragonbar == '1')) then
+				arg1 = false
+			end
 
-			return
+			canGlide = arg1 and not IsPassenger()
+		elseif event == 'LOADING_SCREEN_DISABLED' or event == 'TAXIMAP_OPENED' or event == 'TAXIMAP_CLOSED' then
+			canGlide = false
 		end
 
-		ABB:RefreshFadeParent(self.bar, event, arg1)
+		ABB:RefreshAllFadeParents(event, arg1)
 	end
 end
 
@@ -519,6 +510,12 @@ local function CreateFadeParents(barNum)
 	local frame = CreateFrame('Frame', 'ABB_FadeParent_'..barName, UIParent)
 	ABB.fadeParentTable[barName] = frame
 	frame:SetAlpha(1 - (E.db.abb.global.globalFadeAlpha or 0))
+	frame.bar = barName
+end
+
+local function SetupFadeEvents()
+	local frame = CreateFrame('Frame', nil, UIParent)
+	ABB.fadeEventFrame = frame
 	frame:RegisterEvent('PLAYER_REGEN_DISABLED')
 	frame:RegisterEvent('PLAYER_REGEN_ENABLED')
 	frame:RegisterEvent('PLAYER_TARGET_CHANGED')
@@ -553,8 +550,6 @@ local function CreateFadeParents(barNum)
 
 	frame:RegisterEvent('UPDATE_VEHICLE_ACTIONBAR')
 	frame:RegisterEvent('ZONE_CHANGED_NEW_AREA')
-
-	frame.bar = barName
 
 	frame:SetScript('OnEvent', ABB.FadeParent_OnEvent)
 end
@@ -653,6 +648,7 @@ function ABB:Initialize()
 	CheckDB()
 
 	SetupFadeParents()
+	SetupFadeEvents()
 
 	ABB:SecureHook(AB, 'PositionAndSizeBar', ABB.PositionAndSizeBar)
 	ABB:SecureHook(AB, 'PositionAndSizeBarPet', ABB.PositionAndSizeBarPet)
