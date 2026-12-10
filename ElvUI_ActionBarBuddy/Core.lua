@@ -282,12 +282,17 @@ function ABB:ApplyFadeState(barName, shouldShow)
 	local alpha = shouldShow and ABB:GetShownAlpha(barName) or ABB:GetHiddenAlpha()
 	frame.mouseLock = shouldShow and true or false
 
-	if shouldShow then
-		E:UIFrameFadeIn(frame, 0.2, frame:GetAlpha(), alpha)
-	else
-		E:UIFrameFadeOut(frame, 0.2, frame:GetAlpha(), alpha)
+	-- Repeated events must not restart an animation already heading to this alpha.
+	if frame.fadeTargetAlpha ~= alpha then
+		frame.fadeTargetAlpha = alpha
+		if shouldShow then
+			E:UIFrameFadeIn(frame, 0.2, frame:GetAlpha(), alpha)
+		else
+			E:UIFrameFadeOut(frame, 0.2, frame:GetAlpha(), alpha)
+		end
 	end
 
+	-- ElvUI can reset cooldown blings during layout updates without changing our target.
 	ABB:FadeManagedBarBlings(barName, alpha)
 end
 
@@ -569,6 +574,7 @@ function ABB:PositionAndSizeBar(barNum)
 	bar:SetFrameLevel(AB.db[barNum].frameLevel)
 	bar.backdrop:SetFrameStrata(AB.db[barNum].frameStrata or 'LOW')
 	bar.backdrop:SetFrameLevel(AB.db[barNum].frameLevel - 1)
+	ABB:RefreshFadeParent(barNum, 'UPDATING_OPTIONS')
 end
 
 function ABB:PositionAndSizeBarPet()
@@ -580,6 +586,7 @@ function ABB:PositionAndSizeBarPet()
 	if not bar then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.barPet) or E.UIParent)
 	bar:SetAlpha(1)
+	ABB:RefreshFadeParent('barPet', 'UPDATING_OPTIONS')
 end
 
 function ABB:PositionAndSizeBarShapeShift()
@@ -591,6 +598,7 @@ function ABB:PositionAndSizeBarShapeShift()
 	if not bar then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.stanceBar) or E.UIParent)
 	bar:SetAlpha(1)
+	ABB:RefreshFadeParent('stanceBar', 'UPDATING_OPTIONS')
 end
 
 local function RefreshWindowTriggers()
