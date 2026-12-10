@@ -11,8 +11,6 @@ local UnitCastingInfo, UnitChannelInfo = UnitCastingInfo, UnitChannelInfo
 local UnitExists, UnitAffectingCombat = UnitExists, UnitAffectingCombat
 local UnitHealth, UnitHealthMax = UnitHealth, UnitHealthMax
 local C_PlayerInfo_GetGlidingInfo = C_PlayerInfo and C_PlayerInfo.GetGlidingInfo
-local NUM_STANCE_SLOTS = NUM_STANCE_SLOTS or 10
-local NUM_PET_ACTION_SLOTS = NUM_PET_ACTION_SLOTS or 10
 
 local ABB = E:NewModule(AddOnName, 'AceHook-3.0', 'AceEvent-3.0')
 _G[AddOnName] = Engine
@@ -63,77 +61,39 @@ function ABB:UpdateDragonRiding()
 	AB:PositionAndSizeBar('bar1')
 end
 
+local function SetMouseoverHooks(frame, owner, previousOwner, isButton)
+	previousOwner:Unhook(frame, 'OnEnter')
+	previousOwner:Unhook(frame, 'OnLeave')
+	if not owner:IsHooked(frame, 'OnEnter') then
+		owner:HookScript(frame, 'OnEnter', isButton and 'Button_OnEnter' or 'Bar_OnEnter')
+	end
+	if not owner:IsHooked(frame, 'OnLeave') then
+		owner:HookScript(frame, 'OnLeave', isButton and 'Button_OnLeave' or 'Bar_OnLeave')
+	end
+end
+
+local function UpdateBarMouseoverHooks(bar, inheritGlobalFade)
+	local owner = inheritGlobalFade and ABB or AB
+	local previousOwner = inheritGlobalFade and AB or ABB
+	SetMouseoverHooks(bar, owner, previousOwner)
+	for _, button in pairs(bar.buttons or {}) do
+		SetMouseoverHooks(button, owner, previousOwner, true)
+	end
+end
+
 function ABB:ToggleFade(barName)
 	if not barName then return end
-	local isPet = barName == 'barPet'
-	local isStance = barName == 'stanceBar'
+	local bar = ABB:GetManagedBar(barName)
+	local db = E.db.abb and E.db.abb[barName]
+	if not bar or not db then return end
 
-	local bar = (isPet and _G.ElvUI_BarPet) or (isStance and _G.ElvUI_StanceBar) or AB.handledBars[barName]
-	local numButtons = (isPet and NUM_PET_ACTION_SLOTS) or (isStance and NUM_STANCE_SLOTS) or 12
-
-	if bar then
-		local db = E.db.abb[barName]
-		if db.inheritGlobalFade then
-			AB:Unhook(bar, 'OnEnter')
-			AB:Unhook(bar, 'OnLeave')
-			if not isPet and not ABB:IsHooked(bar, 'OnEnter') then
-				ABB:HookScript(bar, 'OnEnter', 'Bar_OnEnter')
-			end
-			if not isPet and not ABB:IsHooked(bar, 'OnLeave') then
-				ABB:HookScript(bar, 'OnLeave', 'Bar_OnLeave')
-			end
-			for x = 1, numButtons do
-				AB:Unhook(bar.buttons[x], 'OnEnter')
-				AB:Unhook(bar.buttons[x], 'OnLeave')
-				if not ABB:IsHooked(bar.buttons[x], 'OnEnter') then
-					ABB:HookScript(bar.buttons[x], 'OnEnter', 'Button_OnEnter')
-				end
-				if not ABB:IsHooked(bar.buttons[x], 'OnLeave') then
-					ABB:HookScript(bar.buttons[x], 'OnLeave', 'Button_OnLeave')
-				end
-			end
-			if isPet then
-				AB:PositionAndSizeBarPet()
-			elseif isStance then
-				AB:PositionAndSizeBarShapeShift()
-			else
-				AB:PositionAndSizeBar(barName)
-			end
-		elseif not db.inheritGlobalFade then
-			if not AB:IsHooked(bar, 'OnEnter') then
-				AB:HookScript(bar, 'OnEnter', 'Bar_OnEnter')
-			end
-			if not AB:IsHooked(bar, 'OnLeave') then
-				AB:HookScript(bar, 'OnLeave', 'Bar_OnLeave')
-			end
-			if ABB:IsHooked(bar, 'OnEnter') then
-				ABB:Unhook(bar, 'OnEnter')
-			end
-			if ABB:IsHooked(bar, 'OnLeave') then
-				ABB:Unhook(bar, 'OnLeave')
-			end
-			for x = 1, numButtons do
-				if not AB:IsHooked(bar.buttons[x], 'OnEnter') then
-					AB:HookScript(bar.buttons[x], 'OnEnter', 'Button_OnEnter')
-				end
-				if not AB:IsHooked(bar.buttons[x], 'OnLeave') then
-					AB:HookScript(bar.buttons[x], 'OnLeave', 'Button_OnLeave')
-				end
-				if ABB:IsHooked(bar.buttons[x], 'OnEnter') then
-					ABB:Unhook(bar.buttons[x], 'OnEnter')
-				end
-				if ABB:IsHooked(bar.buttons[x], 'OnLeave') then
-					ABB:Unhook(bar.buttons[x], 'OnLeave')
-				end
-			end
-			if isPet then
-				AB:PositionAndSizeBarPet()
-			elseif isStance then
-				AB:PositionAndSizeBarShapeShift()
-			else
-				AB:PositionAndSizeBar(barName)
-			end
-		end
+	UpdateBarMouseoverHooks(bar, db.inheritGlobalFade)
+	if barName == 'barPet' then
+		AB:PositionAndSizeBarPet()
+	elseif barName == 'stanceBar' then
+		AB:PositionAndSizeBarShapeShift()
+	else
+		AB:PositionAndSizeBar(barName)
 	end
 end
 
@@ -203,7 +163,7 @@ end
 function ABB:FadeBarBlings(bar, alpha)
 	if E.db.cooldown.actionbar.hideBling or not bar or not bar.buttons then return end
 
-	for _, button in ipairs(bar.buttons) do
+	for _, button in pairs(bar.buttons) do
 		if button and button.cooldown then
 			E:CooldownBling(button.cooldown, alpha)
 		end
@@ -248,7 +208,7 @@ function ABB:IsBarHovered(barName)
 	end
 
 	if bar.buttons then
-		for _, button in ipairs(bar.buttons) do
+		for _, button in pairs(bar.buttons) do
 			if button and button:IsShown() and button:IsMouseOver() then
 				return true
 			end
@@ -573,6 +533,7 @@ function ABB:PositionAndSizeBar(barNum)
 	bar:SetFrameLevel(AB.db[barNum].frameLevel)
 	bar.backdrop:SetFrameStrata(AB.db[barNum].frameStrata or 'LOW')
 	bar.backdrop:SetFrameLevel(AB.db[barNum].frameLevel - 1)
+	UpdateBarMouseoverHooks(bar, true)
 	ABB:RefreshFadeParent(barNum, 'UPDATING_OPTIONS')
 end
 
@@ -585,6 +546,7 @@ function ABB:PositionAndSizeBarPet()
 	if not bar then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.barPet) or E.UIParent)
 	bar:SetAlpha(1)
+	UpdateBarMouseoverHooks(bar, true)
 	ABB:RefreshFadeParent('barPet', 'UPDATING_OPTIONS')
 end
 
@@ -597,6 +559,7 @@ function ABB:PositionAndSizeBarShapeShift()
 	if not bar then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.stanceBar) or E.UIParent)
 	bar:SetAlpha(1)
+	UpdateBarMouseoverHooks(bar, true)
 	ABB:RefreshFadeParent('stanceBar', 'UPDATING_OPTIONS')
 end
 
