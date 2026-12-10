@@ -178,6 +178,7 @@ local globalFadeOptions = {
 	},
 	mouseover = {
 		name = L["Mouseover"],
+		desc = L["Hovering any bar with ActionBar Buddy fading and Mouseover enabled reveals other bars with both enabled. Buttons and spell flyouts also count as mouseover."],
 		order = 50,
 	},
 	notMaxHealth = {
@@ -224,24 +225,25 @@ local function CreateBarOptions(barKey)
 	local barIndex = (isPet or isStance) and 20 or barKey
 
 	local options = ACH:Group(barName, nil, barIndex, 'tab', function(info) return E.db.abb[info[#info-1]][info[#info]] end, function(info, value) E.db.abb[info[#info-1]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-1]) end)
-	options.args.displayTriggers = ACH:Group(L["Override Display Triggers"], nil, 99, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value) E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-2]) end, function(info) return not E.db.abb[info[#info-2]].inheritGlobalFade or not E.db.abb[info[#info-2]].customTriggers end)
+	options.args.displayTriggers = ACH:Group(L["Custom Display Triggers"], nil, 99, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value) E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-2]) end, function(info) return not E.db.abb[info[#info-2]].inheritGlobalFade or not E.db.abb[info[#info-2]].customTriggers end)
 	options.args.displayTriggers.inline = true
 
-	options.args.inheritGlobalFade = ACH:Toggle(L["Inherit Global Fade"], nil, 1, nil, nil, nil, nil, function(info, value) E.db.abb[info[#info-1]][info[#info]] = value ABB:ToggleFade(info[#info-1]) if isPet then AB:PositionAndSizeBarPet() elseif isStance then AB:PositionAndSizeBarShapeShift() else AB:PositionAndSizeBar(info[#info-1]) end ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-1]) end)
+	options.args.inheritGlobalFade = ACH:Toggle(L["Enable ActionBar Buddy Fading"], L["Let ActionBar Buddy control this bar's fading. Use the Global display triggers unless Custom Triggers is enabled. ElvUI's Mouse Over and Inherit Global Fade settings resume when this option is disabled. ElvUI's bar visibility conditions still apply."], 1, nil, nil, nil, nil, function(info, value) E.db.abb[info[#info-1]][info[#info]] = value ABB:ToggleFade(info[#info-1]) if isPet then AB:PositionAndSizeBarPet() elseif isStance then AB:PositionAndSizeBarShapeShift() else AB:PositionAndSizeBar(info[#info-1]) end ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-1]) end)
+	options.args.inheritGlobalFade.width = 'full'
 	options.args.spacer1 = ACH:Spacer(2, 'full')
 
 	--* Bar Alpha Section
 	local BarAlpha = ACH:Group(L["Bar Alpha"], nil, 3, nil, function(info) return E.db.abb[info[#info-2]][info[#info]] end, function(info, value) E.db.abb[info[#info-2]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-2]) end)
 	options.args.barAlpha = BarAlpha
 	BarAlpha.inline = true
-	BarAlpha.args.followBarAlpha = ACH:Toggle(L["Use Bar Alpha"], L["When a trigger would normally show the bar fully, this option will instead use the alpha setting that is configured in ElvUI for that bar."], 1, nil, nil, nil, nil, nil, function(info) return not E.db.abb[info[#info-2]].inheritGlobalFade end)
+	BarAlpha.args.followBarAlpha = ACH:Toggle(L["Use Bar Alpha"], L["When a display trigger is active, use this bar's Alpha setting from ElvUI. When disabled, active triggers use full opacity. When no display trigger is active, Global Fade Transparency applies."], 1, nil, nil, nil, nil, nil, function(info) return not E.db.abb[info[#info-2]].inheritGlobalFade end)
 	BarAlpha.args.spacer1 = ACH:Spacer(2, 'full')
 	BarAlpha.args.goToBar = ACH:Execute(format(L["%sElvUI|r %s Settings"], E.media.hexvaluecolor, barName), nil, 99, function() local playerBar = (not isPet and not isStance) if playerBar then E.Libs.AceConfigDialog:SelectGroup('ElvUI', 'actionbar', 'playerBars', bar, 'barGroup') else E.Libs.AceConfigDialog:SelectGroup('ElvUI', 'actionbar', bar, 'barGroup') end end)
 
 	options.args.spacer2 = ACH:Spacer(4, 'full')
 
 	--* Custom Triggers
-	options.args.customTriggers = ACH:Toggle(L["Custom Triggers"], L["This will override the options found in the Global tab with the options found in the Override Display Triggers section below."], 5, nil, nil, nil, nil, nil, function(info) return not E.db.abb[info[#info-1]].inheritGlobalFade end)
+	options.args.customTriggers = ACH:Toggle(L["Custom Triggers"], L["Use the Custom Display Triggers below for this bar instead of the Global display triggers. Global Fade Transparency still applies."], 5, nil, nil, nil, nil, nil, function(info) return not E.db.abb[info[#info-1]].inheritGlobalFade end)
 
 	--* Modifiers
 	options.args.displayTriggers.args['modifier'] = ACH:Group(L["Modifiers"], nil, 90, nil, function(info) return E.db.abb[info[#info-3]][info[#info-2]][info[#info]] end, function(info, value) E.db.abb[info[#info-3]][info[#info-2]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-3]) end, nil, function() return E.Classic end)
@@ -250,9 +252,9 @@ local function CreateBarOptions(barKey)
 	--* This populates the Custom Triggers and their Modifiers
 	for option, info in next, globalFadeOptions do
 		if not info.modifier then
-			options.args.displayTriggers.args[option] = ACH:Toggle(info.name, nil, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
+			options.args.displayTriggers.args[option] = ACH:Toggle(info.name, info.desc, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
 		else
-			options.args.displayTriggers.args.modifier.args[option] = ACH:Toggle(info.name, nil, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
+			options.args.displayTriggers.args.modifier.args[option] = ACH:Toggle(info.name, info.desc, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
 		end
 	end
 	options.args.displayTriggers.args.modifier.args.spacer1 = ACH:Spacer(25, 'full') --* Spacer between Hide As Passenger and Spell Book/Talent/Spect tabs (this is prob needed for retail only wip)
@@ -319,14 +321,14 @@ local function configTable()
 	local Global = ACH:Group(L["Global"], nil, 1, 'tree', nil, nil)
 	ActionBarBuddy.args.global = Global
 
-	Global.args.globalFadeAlpha = ACH:Range(L["Global Fade Transparency"], L["Transparency level when not in combat, no target exists, full health, not casting, and no focus target exists."], 3, { min = 0, max = 1, step = 0.01, isPercent = true }, nil, function(info) return E.db.abb.global[info[#info]] end, function(info, value)
+	Global.args.globalFadeAlpha = ACH:Range(L["Global Fade Transparency"], L["Transparency when none of a bar's selected display triggers are active: 0% is fully opaque and 100% is fully transparent. Applies to every bar with ActionBar Buddy fading enabled, including bars using Custom Triggers."], 3, { min = 0, max = 1, step = 0.01, isPercent = true }, nil, function(info) return E.db.abb.global[info[#info]] end, function(info, value)
 		E.db.abb.global[info[#info]] = value
 		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
 	end)
 	Global.args.spacer1 = ACH:Spacer(10, 'full')
-	Global.args.desc = ACH:Description(L["The options that are enabled by default, that can be found in the |cffFFD100Override Display Triggers|r section, are the triggers that ElvUI uses by default. As long as you enable |cffFFD100Inherit Global Fade|r for each bar in the |cffFFD100Bar Settings|r section, the bars should behave as they do with ElvUI's |cffFFD100Inherit Global Fade|r option."], 11, 'medium')
+	Global.args.desc = ACH:Description(L["Enable ActionBar Buddy fading under Bar Settings for each bar you want to control. These display triggers are shared by bars without Custom Triggers enabled. Any active trigger reveals a bar; otherwise, Global Fade Transparency applies. ElvUI's bar visibility conditions still apply."], 11, 'medium')
 
-	Global.args.displayTriggers = ACH:Group(L["Override Display Triggers"], nil, 20, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value)
+	Global.args.displayTriggers = ACH:Group(L["Display Triggers"], nil, 20, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value)
 		E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = value
 		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
 	end)
@@ -340,9 +342,9 @@ local function configTable()
 
 	for option, info in next, globalFadeOptions do
 		if not info.modifier then
-			Global.args.displayTriggers.args[option] = ACH:Toggle(info.name, nil, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
+			Global.args.displayTriggers.args[option] = ACH:Toggle(info.name, info.desc, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
 		else
-			Global.args.displayTriggers.args.modifier.args[option] = ACH:Toggle(info.name, nil, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
+			Global.args.displayTriggers.args.modifier.args[option] = ACH:Toggle(info.name, info.desc, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
 		end
 	end
 	Global.args.displayTriggers.args.modifier.args.spacer1 = ACH:Spacer(25, 'full') --* Spacer between Hide As Passenger and Spell Book/Talent/Spect tabs (this is prob needed for retail only wip)

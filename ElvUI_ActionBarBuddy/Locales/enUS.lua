@@ -22,6 +22,17 @@ L["The default behaviour of Inherit Global Fade would display the bars if any of
 L["Transparency level when not in combat, no target exists, full health, not casting, and no focus target exists."] = true
 L["Wago Page"] = true
 
+-- ActionBar Buddy fading settings and help text.
+L["Custom Display Triggers"] = true
+L["Display Triggers"] = true
+L["Enable ActionBar Buddy Fading"] = true
+L["When a display trigger is active, use this bar's Alpha setting from ElvUI. When disabled, active triggers use full opacity. When no display trigger is active, Global Fade Transparency applies."] = true
+L["Use the Custom Display Triggers below for this bar instead of the Global display triggers. Global Fade Transparency still applies."] = true
+L["Transparency when none of a bar's selected display triggers are active: 0% is fully opaque and 100% is fully transparent. Applies to every bar with ActionBar Buddy fading enabled, including bars using Custom Triggers."] = true
+L["Enable ActionBar Buddy fading under Bar Settings for each bar you want to control. These display triggers are shared by bars without Custom Triggers enabled. Any active trigger reveals a bar; otherwise, Global Fade Transparency applies. ElvUI's bar visibility conditions still apply."] = true
+L["Let ActionBar Buddy control this bar's fading. Use the Global display triggers unless Custom Triggers is enabled. ElvUI's Mouse Over and Inherit Global Fade settings resume when this option is disabled. ElvUI's bar visibility conditions still apply."] = true
+L["Hovering any bar with ActionBar Buddy fading and Mouseover enabled reveals other bars with both enabled. Buttons and spell flyouts also count as mouseover."] = true
+
 --! Do not translate as they are in ElvUI Locales already
 -- L["Credits"]
 -- L["Disabled"]
