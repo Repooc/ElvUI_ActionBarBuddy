@@ -44,12 +44,20 @@ end
 ABB.fadeParentTable = {}
 ABB.hoveredFlyoutBarName = nil
 
+local function DeferOptionsUpdate()
+	if InCombatLockdown() then
+		ABB.pendingOptionsUpdate = true
+		return true
+	end
+end
+
 local specialBars = {
 	'barPet',
 	'stanceBar',
 }
 local bar1Conditions
 function ABB:UpdateDragonRiding()
+	if DeferOptionsUpdate() then return end
 	bar1Conditions = bar1Conditions or AB.barDefaults.bar1.conditions
 	if E.db.abb.removeDragonOverride then
 		AB.barDefaults.bar1.conditions = gsub(bar1Conditions, '%[bonusbar:5%]%s+11;', '')
@@ -84,6 +92,7 @@ function ABB:ToggleFade(barName)
 	local bar = ABB:GetManagedBar(barName)
 	local db = E.db.abb and E.db.abb[barName]
 	if not bar or not db then return end
+	if DeferOptionsUpdate() then return end
 
 	UpdateBarMouseoverHooks(bar, db.inheritGlobalFade)
 	if barName == 'barPet' then
@@ -96,6 +105,12 @@ function ABB:ToggleFade(barName)
 end
 
 function ABB:UpdateOptions()
+	if DeferOptionsUpdate() then
+		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
+		return
+	end
+	ABB.pendingOptionsUpdate = nil
+
 	for i = 1, 10 do
 		local barName = 'bar'..i
 		ABB:ToggleFade(barName)
@@ -469,6 +484,11 @@ do
 			canGlide = false
 		end
 
+		if event == 'PLAYER_REGEN_ENABLED' and ABB.pendingOptionsUpdate and not InCombatLockdown() then
+			ABB:UpdateOptions()
+			return
+		end
+
 		ABB:RefreshAllFadeParents(event, arg1)
 	end
 end
@@ -536,6 +556,7 @@ function ABB:PositionAndSizeBar(barNum)
 
 	local bar = AB.handledBars[barNum]
 	if not bar or not db then return end
+	if DeferOptionsUpdate() then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable[barNum]) or E.UIParent)
 	-- ABB fades the parent; ElvUI's flyout handlers must not fade the bar itself.
 	bar.mouseover = false
@@ -557,6 +578,7 @@ function ABB:PositionAndSizeBarPet()
 
 	local bar = _G.ElvUI_BarPet
 	if not bar then return end
+	if DeferOptionsUpdate() then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.barPet) or E.UIParent)
 	bar.mouseover = false
 	E:UIFrameFadeRemoveFrame(bar)
@@ -572,6 +594,7 @@ function ABB:PositionAndSizeBarShapeShift()
 
 	local bar = _G.ElvUI_StanceBar
 	if not bar then return end
+	if DeferOptionsUpdate() then return end
 	bar:SetParent((db.inheritGlobalFade and ABB.fadeParentTable.stanceBar) or E.UIParent)
 	bar.mouseover = false
 	E:UIFrameFadeRemoveFrame(bar)
