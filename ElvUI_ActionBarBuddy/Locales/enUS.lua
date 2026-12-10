@@ -23,6 +23,9 @@ L["Transparency level when not in combat, no target exists, full health, not cas
 L["Wago Page"] = true
 
 -- ActionBar Buddy fading settings and help text.
+L["Open World"] = true
+L["Show in the selected location types. With no location modifiers selected, show in instances rather than the open world."] = true
+L["Show while a selected spellbook, specialization, or talent panel is open. If no panel modifiers are selected, any of these panels qualifies."] = true
 L["Keep Bar 1 on its normal action page while skyriding. Vehicle, possess, shapeshift, and manual paging keep ElvUI's default priority."] = true
 L["Custom Display Triggers"] = true
 L["Display Triggers"] = true

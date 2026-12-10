@@ -81,6 +81,7 @@ local globalFadeOptions = {
 	},
 	inInstance = {						--* Modifier Parent
 		name = L["Instance"],
+		desc = L["Show in the selected location types. With no location modifiers selected, show in instances rather than the open world."],
 		order = 50,
 	},
 	inDungeon = {						--* Modifier
@@ -90,7 +91,7 @@ local globalFadeOptions = {
 		disabled = function(info) return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or not E.db.abb[info[#info-3]][info[#info-2]].inInstance end,
 	},
 	inNone = {							--* Modifier
-		name = L["None"],
+		name = L["Open World"],
 		order = 40,
 		modifier = true,
 		disabled = function(info) return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or not E.db.abb[info[#info-3]][info[#info-2]].inInstance end,
@@ -111,10 +112,12 @@ local globalFadeOptions = {
 		name = L["In Scenario"],
 		order = 40,
 		modifier = true,
+		hidden = function() return E.Classic end,
 		disabled = function(info) return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or not E.db.abb[info[#info-3]][info[#info-2]].inInstance end,
 	},
 	isPlayerSpellsFrameOpen = {							--* Modifier Parent
 		name = L["Player Spells Opened"],
+		desc = L["Show while a selected spellbook, specialization, or talent panel is open. If no panel modifiers are selected, any of these panels qualifies."],
 		order = 50,
 		hidden = function() return not E.Modern end,
 	},
@@ -246,7 +249,7 @@ local function CreateBarOptions(barKey)
 	options.args.customTriggers = ACH:Toggle(L["Custom Triggers"], L["Use the Custom Display Triggers below for this bar instead of the Global display triggers. Global Fade Transparency still applies."], 5, nil, nil, nil, nil, nil, function(info) return not E.db.abb[info[#info-1]].inheritGlobalFade end)
 
 	--* Modifiers
-	options.args.displayTriggers.args['modifier'] = ACH:Group(L["Modifiers"], nil, 90, nil, function(info) return E.db.abb[info[#info-3]][info[#info-2]][info[#info]] end, function(info, value) E.db.abb[info[#info-3]][info[#info-2]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-3]) end, nil, function() return E.Classic end)
+	options.args.displayTriggers.args['modifier'] = ACH:Group(L["Modifiers"], nil, 90, nil, function(info) return E.db.abb[info[#info-3]][info[#info-2]][info[#info]] end, function(info, value) E.db.abb[info[#info-3]][info[#info-2]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-3]) end)
 	options.args.displayTriggers.args['modifier'].inline = true
 
 	--* This populates the Custom Triggers and their Modifiers
@@ -257,8 +260,8 @@ local function CreateBarOptions(barKey)
 			options.args.displayTriggers.args.modifier.args[option] = ACH:Toggle(info.name, info.desc, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
 		end
 	end
-	options.args.displayTriggers.args.modifier.args.spacer1 = ACH:Spacer(25, 'full') --* Spacer between Hide As Passenger and Spell Book/Talent/Spect tabs (this is prob needed for retail only wip)
-	options.args.displayTriggers.args.modifier.args.spacer2 = ACH:Spacer(35, 'full') --* Spacer between Spell Book/Talent/Spect tabs (this is prob needed for retail only wip) and In Dungeon/PvP/Raid/Scenario
+	options.args.displayTriggers.args.modifier.args.spacer1 = ACH:Spacer(25, 'full', not E.Modern)
+	options.args.displayTriggers.args.modifier.args.spacer2 = ACH:Spacer(35, 'full', E.Classic)
 
 	options.args.displayTriggers.args.spacer1 = ACH:Spacer(101, 'full')
 	options.args.displayTriggers.args.selectDefaults = ACH:Execute(L["Select Defaults"], nil, 102, function(info) ToggleTriggers(info[#info-2], 'default') end)
@@ -337,7 +340,7 @@ local function configTable()
 	Global.args.displayTriggers.args['modifier'] = ACH:Group(L["Modifiers"], nil, 90, nil, function(info) return E.db.abb[info[#info-3]][info[#info-2]][info[#info]] end, function(info, value)
 		E.db.abb[info[#info-3]][info[#info-2]][info[#info]] = value
 		ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
-	end, nil, function() return E.Classic end)
+	end)
 	Global.args.displayTriggers.args['modifier'].inline = true
 
 	for option, info in next, globalFadeOptions do
@@ -347,8 +350,8 @@ local function configTable()
 			Global.args.displayTriggers.args.modifier.args[option] = ACH:Toggle(info.name, info.desc, info.order, info.tristate, nil, nil, info.get, info.set, info.disabled, info.hidden)
 		end
 	end
-	Global.args.displayTriggers.args.modifier.args.spacer1 = ACH:Spacer(25, 'full') --* Spacer between Hide As Passenger and Spell Book/Talent/Spect tabs (this is prob needed for retail only wip)
-	Global.args.displayTriggers.args.modifier.args.spacer2 = ACH:Spacer(35, 'full') --* Spacer between Spell Book/Talent/Spect tabs (this is prob needed for retail only wip) and In Dungeon/PvP/Raid/Scenario
+	Global.args.displayTriggers.args.modifier.args.spacer1 = ACH:Spacer(25, 'full', not E.Modern)
+	Global.args.displayTriggers.args.modifier.args.spacer2 = ACH:Spacer(35, 'full', E.Classic)
 
 	Global.args.displayTriggers.args.spacer1 = ACH:Spacer(101, 'full')
 	Global.args.displayTriggers.args.selectDefaults = ACH:Execute(L["Select Defaults"], nil, 102, function() ToggleTriggers('global', 'default') end)
