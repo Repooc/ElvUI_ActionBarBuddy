@@ -349,6 +349,27 @@ function ABB:Button_OnLeave(button)
 end
 
 do
+	local instanceModifiers = {
+		party = 'inDungeon',
+		pvp = 'inPvP',
+		arena = 'inPvP',
+		raid = 'inRaid',
+		scenario = 'inScenario',
+		none = 'inNone',
+	}
+
+	local function IsInstanceTriggerActive(triggers)
+		if not triggers.inInstance then return false end
+		local _, instanceType = GetInstanceInfo()
+		local modifier = instanceModifiers[instanceType]
+		if not modifier then return false end
+		if triggers[modifier] then return true end
+		if instanceType == 'none' then return false end
+
+		-- With no modifiers selected, retain the default of any supported instance.
+		return not (triggers.inDungeon or triggers.inPvP or triggers.inRaid or triggers.inScenario or triggers.inNone)
+	end
+
 	local function IsTalentTabOpen()
 		if _G.PlayerSpellsFrame and _G.PlayerSpellsFrame.TalentsFrame then
 			return _G.PlayerSpellsFrame.TalentsFrame:IsVisible()
@@ -398,6 +419,20 @@ do
 		return _G.SpellBookProfessionFrame and _G.SpellBookProfessionFrame:IsVisible() or false
 	end
 
+	local function IsSpellWindowTriggerActive(triggers)
+		if not E.Modern then
+			return (triggers.isSpellsBookOpen and IsSpellBookOpen())
+				or (triggers.isTalentTabOpen and IsTalentTabOpen())
+		end
+		if not triggers.isPlayerSpellsFrameOpen then return false end
+
+		-- With no modifiers selected, any modern spellbook/spec/talent panel qualifies.
+		local anyPanel = not (triggers.isSpellsBookOpen or triggers.isSpecTabOpen or triggers.isTalentTabOpen)
+		return ((anyPanel or triggers.isSpellsBookOpen) and IsSpellBookOpen())
+			or ((anyPanel or triggers.isSpecTabOpen) and IsSpecTabOpen())
+			or ((anyPanel or triggers.isTalentTabOpen) and IsTalentTabOpen())
+	end
+
 	local function IsPassenger()
 		if UnitInVehicle('player') and not UnitInVehicleControlSeat('player') then
 			return true
@@ -428,15 +463,6 @@ do
 
 		local db = ABB:GetTriggerDB(barName)
 		local possessbar = SecureCmdOptionParse('[possessbar] 1; 0')
-		local _, instanceType = GetInstanceInfo()
-		local inInstance = instanceType ~= 'none'
-		local inNone = instanceType == 'none'
-		local inDungeon = instanceType == 'party'
-		local inRaid = instanceType == 'raid'
-		local inPvP = (instanceType == 'pvp' or instanceType == 'arena')
-		local inScenario = instanceType == 'scenario'
-		local inInstanceMods = (db.displayTriggers.inDungeon and db.displayTriggers.inPvP and db.displayTriggers.inRaid and db.displayTriggers.inScenario and db.displayTriggers.inNone) or (not db.displayTriggers.inDungeon and not db.displayTriggers.inPvP and not db.displayTriggers.inRaid and not db.displayTriggers.inScenario and not db.displayTriggers.inNone) and inInstance
-		local spellBookMods = (db.displayTriggers.isSpellsBookOpen and db.displayTriggers.isSpecTabOpen and db.displayTriggers.isTalentTabOpen) or (not db.displayTriggers.isSpellsBookOpen and not db.displayTriggers.isSpecTabOpen and not db.displayTriggers.isTalentTabOpen) and (IsSpellBookOpen() or IsSpecTabOpen() or IsTalentTabOpen())
 		local mouseover = false
 		if db.displayTriggers.mouseover then
 			if groupedMouseover == nil then
@@ -446,18 +472,8 @@ do
 		end
 
 		return mouseover or ElvUI_KeyBinder and ElvUI_KeyBinder.active
-		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inDungeon))) and inDungeon)
-		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inNone))) and inNone)
-		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inPvP))) and inPvP)
-		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inRaid))) and inRaid)
-		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inScenario))) and inScenario)
-
-		or (E.Modern and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isSpellsBookOpen) and IsSpellBookOpen()))
-		or (E.Modern and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isSpecTabOpen) and IsSpecTabOpen()))
-		or (E.Modern and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isTalentTabOpen) and IsTalentTabOpen()))
-
-		or (not E.Modern and (db.displayTriggers.isSpellsBookOpen and IsSpellBookOpen()))
-		or (not E.Modern and (db.displayTriggers.isTalentTabOpen and IsTalentTabOpen()))
+		or IsInstanceTriggerActive(db.displayTriggers)
+		or IsSpellWindowTriggerActive(db.displayTriggers)
 		or (db.displayTriggers.isProfessionBookOpen and IsProfessionBookOpen())
 
 		or (db.displayTriggers.playerCasting and (UnitCastingInfo('player') or UnitChannelInfo('player')))
