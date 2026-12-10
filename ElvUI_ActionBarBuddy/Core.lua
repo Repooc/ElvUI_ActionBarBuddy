@@ -383,7 +383,7 @@ do
 	end
 
 	local function IsSpecTabOpen()
-		if _G.PlayerSpellsFrame and _G.PlayerSpellsFrame.TalentsFrame then
+		if _G.PlayerSpellsFrame and _G.PlayerSpellsFrame.SpecFrame then
 			return _G.PlayerSpellsFrame.SpecFrame:IsVisible()
 		end
 		return false
@@ -474,7 +474,7 @@ do
 
 		or (not E.Retail and (db.displayTriggers.isSpellsBookOpen and IsSpellBookOpen()))
 		or (not E.Retail and (db.displayTriggers.isTalentTabOpen and IsTalentTabOpen()))
-		or (not E.Retail and (db.displayTriggers.isProfessionBookOpen and _G.SpellBookProfessionFrame:IsVisible()))
+		or (not E.Retail and (db.displayTriggers.isProfessionBookOpen and _G.SpellBookProfessionFrame and _G.SpellBookProfessionFrame:IsVisible()))
 
 		or (db.displayTriggers.playerCasting and (UnitCastingInfo('player') or UnitChannelInfo('player')))
 		or (db.displayTriggers.hasTarget and UnitExists('target'))
@@ -593,8 +593,39 @@ function ABB:PositionAndSizeBarShapeShift()
 	bar:SetAlpha(1)
 end
 
-local function SetupUpSpellsBookEventHandler()
+local function RefreshWindowTriggers()
 	ABB:RefreshAllFadeParents('UPDATING_OPTIONS')
+end
+
+local function HookWindowVisibility(frame)
+	if not frame then return end
+
+	if not ABB:IsHooked(frame, 'OnShow') then
+		ABB:SecureHookScript(frame, 'OnShow', RefreshWindowTriggers)
+	end
+	if not ABB:IsHooked(frame, 'OnHide') then
+		ABB:SecureHookScript(frame, 'OnHide', RefreshWindowTriggers)
+	end
+end
+
+function ABB:HookBlizzardWindows(event, addon)
+	if addon and addon ~= 'Blizzard_PlayerSpells' and addon ~= 'Blizzard_ProfessionsBook'
+		and addon ~= 'Blizzard_TalentUI' and addon ~= 'Blizzard_UIPanels_Game' then return end
+
+	HookWindowVisibility(_G.PlayerTalentFrame)
+	HookWindowVisibility(_G.SpellBookFrame)
+	HookWindowVisibility(_G.SpellBookProfessionFrame)
+	HookWindowVisibility(_G.ProfessionsBookFrame)
+
+	local playerSpells = _G.PlayerSpellsFrame
+	HookWindowVisibility(playerSpells)
+	if playerSpells then
+		HookWindowVisibility(playerSpells.TalentsFrame)
+		HookWindowVisibility(playerSpells.SpecFrame)
+		HookWindowVisibility(playerSpells.SpellBookFrame)
+	end
+
+	RefreshWindowTriggers()
 end
 
 local function CheckDB()
@@ -615,35 +646,8 @@ function ABB:Initialize()
 	ABB:SecureHook(AB, 'PositionAndSizeBarPet', ABB.PositionAndSizeBarPet)
 	ABB:SecureHook(AB, 'PositionAndSizeBarShapeShift', ABB.PositionAndSizeBarShapeShift)
 
-	ABB:RegisterEvent('ADDON_LOADED', function(event, addon)
-		if E.Retail then
-			if addon == 'Blizzard_PlayerSpells' then
-				ABB:SecureHookScript(_G.PlayerSpellsFrame, 'OnShow', SetupUpSpellsBookEventHandler)
-				ABB:SecureHookScript(_G.PlayerSpellsFrame, 'OnHide', SetupUpSpellsBookEventHandler)
-				ABB:SecureHook(_G.PlayerSpellsFrame, 'GetTab', SetupUpSpellsBookEventHandler)
-			end
-
-			if addon == 'Blizzard_ProfessionsBook' then
-				ABB:SecureHook(_G.ProfessionsBookFrame, 'Show', SetupUpSpellsBookEventHandler)
-				ABB:SecureHook(_G.ProfessionsBookFrame, 'Hide', SetupUpSpellsBookEventHandler)
-			end
-
-			if ABB:IsHooked(_G.PlayerSpellsFrame, 'OnShow') and ABB:IsHooked(_G.ProfessionsBookFrame, 'Show') then
-				ABB:UnregisterEvent(event)
-			end
-		elseif E.Cata then
-			if addon == 'Blizzard_TalentUI' then
-				ABB:SecureHookScript(_G.PlayerTalentFrame, 'OnShow', SetupUpSpellsBookEventHandler)
-				ABB:SecureHookScript(_G.PlayerTalentFrame, 'OnHide', SetupUpSpellsBookEventHandler)
-			end
-		end
-	end)
-
-	if not E.Modern then
-		ABB:SecureHookScript(_G.SpellBookFrame, 'OnShow', SetupUpSpellsBookEventHandler)
-		ABB:SecureHookScript(_G.SpellBookFrame, 'OnHide', SetupUpSpellsBookEventHandler)
-		ABB:SecureHook('ToggleSpellBook', SetupUpSpellsBookEventHandler)
-	end
+	ABB:RegisterEvent('ADDON_LOADED', 'HookBlizzardWindows')
+	ABB:HookBlizzardWindows()
 
 	for barName in pairs(AB.handledBars) do
 		AB:PositionAndSizeBar(barName)
@@ -654,9 +658,9 @@ function ABB:Initialize()
 	hooksecurefunc(E, 'UpdateDB', ABB.UpdateOptions)
 	ABB:UpdateOptions()
 
-	ABB:SecureHookScript(_G.ElvUIBindPopupWindow, 'OnShow', SetupUpSpellsBookEventHandler)
-	ABB:SecureHook(AB, 'ActivateBindMode', SetupUpSpellsBookEventHandler)
-	ABB:SecureHook(AB, 'DeactivateBindMode', SetupUpSpellsBookEventHandler)
+	ABB:SecureHookScript(_G.ElvUIBindPopupWindow, 'OnShow', RefreshWindowTriggers)
+	ABB:SecureHook(AB, 'ActivateBindMode', RefreshWindowTriggers)
+	ABB:SecureHook(AB, 'DeactivateBindMode', RefreshWindowTriggers)
 
 	if not ABBDB then
 		_G.ABBDB = {}
