@@ -241,7 +241,7 @@ end
 function ABB:IsBarHovered(barName)
 	local frame = ABB.fadeParentTable[barName]
 	local bar = ABB:GetManagedBar(barName)
-	if not frame or not bar or bar:GetParent() ~= frame then return false end
+	if not frame or not bar or bar:GetParent() ~= frame or not bar:IsVisible() then return false end
 
 	if bar:IsMouseOver() then
 		return true
@@ -296,18 +296,19 @@ function ABB:ApplyFadeState(barName, shouldShow)
 	ABB:FadeManagedBarBlings(barName, alpha)
 end
 
-function ABB:RefreshFadeParent(barName, reason, arg1)
+function ABB:RefreshFadeParent(barName, reason, arg1, groupedMouseover)
 	local barDB = E.db.abb and E.db.abb[barName]
 	if not barDB or not barDB.inheritGlobalFade then return end
 
-	ABB:ApplyFadeState(barName, ABB:ShouldShowFadeParent(barName, reason, arg1))
+	ABB:ApplyFadeState(barName, ABB:ShouldShowFadeParent(barName, reason, arg1, groupedMouseover))
 end
 
 function ABB:RefreshAllFadeParents(reason, arg1)
 	if not E.db.abb then return end
 
+	local groupedMouseover = ABB:IsGroupedMouseoverActive()
 	ForEachManagedBarName(function(barName)
-		ABB:RefreshFadeParent(barName, reason, arg1)
+		ABB:RefreshFadeParent(barName, reason, arg1, groupedMouseover)
 	end)
 end
 
@@ -433,7 +434,7 @@ do
 	end
 
 	local canGlide = false
-	function ABB:ShouldShowFadeParent(barName, event, arg1)
+	function ABB:ShouldShowFadeParent(barName, event, arg1, groupedMouseover)
 		if not E.db.abb then return false end
 
 		local barDB = E.db.abb[barName]
@@ -463,9 +464,15 @@ do
 		local inScenario = instanceType == 'scenario'
 		local inInstanceMods = (db.displayTriggers.inDungeon and db.displayTriggers.inPvP and db.displayTriggers.inRaid and db.displayTriggers.inScenario and db.displayTriggers.inNone) or (not db.displayTriggers.inDungeon and not db.displayTriggers.inPvP and not db.displayTriggers.inRaid and not db.displayTriggers.inScenario and not db.displayTriggers.inNone) and inInstance
 		local spellBookMods = (db.displayTriggers.isSpellsBookOpen and db.displayTriggers.isSpecTabOpen and db.displayTriggers.isTalentTabOpen) or (not db.displayTriggers.isSpellsBookOpen and not db.displayTriggers.isSpecTabOpen and not db.displayTriggers.isTalentTabOpen) and (IsSpellBookOpen() or IsSpecTabOpen() or IsTalentTabOpen())
-		local groupedMouseover = db.displayTriggers.mouseover and ABB:IsGroupedMouseoverActive()
+		local mouseover = false
+		if db.displayTriggers.mouseover then
+			if groupedMouseover == nil then
+				groupedMouseover = ABB:IsGroupedMouseoverActive()
+			end
+			mouseover = groupedMouseover
+		end
 
-		return groupedMouseover or ElvUI_KeyBinder and ElvUI_KeyBinder.active
+		return mouseover or ElvUI_KeyBinder and ElvUI_KeyBinder.active
 		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inDungeon))) and inDungeon)
 		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inNone))) and inNone)
 		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inPvP))) and inPvP)
@@ -495,11 +502,8 @@ do
 
 	function ABB:FadeParent_OnEvent(event, arg1)
 		if self == ABB or not self.bar then
-			if event == 'UPDATING_OPTIONS' and arg1 then
-				ABB:RefreshFadeParent(arg1, event, arg1)
-			else
-				ABB:RefreshAllFadeParents(event, arg1)
-			end
+			-- Per-bar options can change whether a hovered bar contributes to the group.
+			ABB:RefreshAllFadeParents(event, arg1)
 
 			return
 		end
