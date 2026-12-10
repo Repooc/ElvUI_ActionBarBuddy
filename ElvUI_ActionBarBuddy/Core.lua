@@ -372,6 +372,19 @@ do
 		return false
 	end
 
+	local function IsProfessionBookOpen()
+		if _G.ProfessionsBookFrame and _G.ProfessionsBookFrame:IsVisible() then
+			return true
+		end
+
+		local professions = _G.ProfessionsFrame
+		if professions and professions.BookPage and professions.BookPage:IsVisible() then
+			return true
+		end
+
+		return _G.SpellBookProfessionFrame and _G.SpellBookProfessionFrame:IsVisible() or false
+	end
+
 	local function IsPassenger()
 		if UnitInVehicle('player') and not UnitInVehicleControlSeat('player') then
 			return true
@@ -426,14 +439,13 @@ do
 		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inRaid))) and inRaid)
 		or (((db.displayTriggers.inInstance and (inInstanceMods or db.displayTriggers.inScenario))) and inScenario)
 
-		or (E.Retail and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isSpellsBookOpen) and IsSpellBookOpen()))
-		or (E.Retail and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isSpecTabOpen) and IsSpecTabOpen()))
-		or (E.Retail and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isTalentTabOpen) and IsTalentTabOpen()))
-		or (E.Retail and (db.displayTriggers.isProfessionBookOpen and ProfessionsBookFrame and ProfessionsBookFrame:IsShown()))
+		or (E.Modern and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isSpellsBookOpen) and IsSpellBookOpen()))
+		or (E.Modern and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isSpecTabOpen) and IsSpecTabOpen()))
+		or (E.Modern and (db.displayTriggers.isPlayerSpellsFrameOpen and (spellBookMods or db.displayTriggers.isTalentTabOpen) and IsTalentTabOpen()))
 
-		or (not E.Retail and (db.displayTriggers.isSpellsBookOpen and IsSpellBookOpen()))
-		or (not E.Retail and (db.displayTriggers.isTalentTabOpen and IsTalentTabOpen()))
-		or (not E.Retail and (db.displayTriggers.isProfessionBookOpen and _G.SpellBookProfessionFrame and _G.SpellBookProfessionFrame:IsVisible()))
+		or (not E.Modern and (db.displayTriggers.isSpellsBookOpen and IsSpellBookOpen()))
+		or (not E.Modern and (db.displayTriggers.isTalentTabOpen and IsTalentTabOpen()))
+		or (db.displayTriggers.isProfessionBookOpen and IsProfessionBookOpen())
 
 		or (db.displayTriggers.playerCasting and (UnitCastingInfo('player') or UnitChannelInfo('player')))
 		or (db.displayTriggers.hasTarget and UnitExists('target'))
@@ -587,12 +599,16 @@ end
 
 function ABB:HookBlizzardWindows(event, addon)
 	if addon and addon ~= 'Blizzard_PlayerSpells' and addon ~= 'Blizzard_ProfessionsBook'
-		and addon ~= 'Blizzard_TalentUI' and addon ~= 'Blizzard_UIPanels_Game' then return end
+		and addon ~= 'Blizzard_TalentUI' and addon ~= 'Blizzard_UIPanels_Game'
+		and addon ~= 'Blizzard_Professions' then return end
 
 	HookWindowVisibility(_G.PlayerTalentFrame)
 	HookWindowVisibility(_G.SpellBookFrame)
 	HookWindowVisibility(_G.SpellBookProfessionFrame)
 	HookWindowVisibility(_G.ProfessionsBookFrame)
+	local professions = _G.ProfessionsFrame
+	HookWindowVisibility(professions)
+	HookWindowVisibility(professions and professions.BookPage)
 
 	local playerSpells = _G.PlayerSpellsFrame
 	HookWindowVisibility(playerSpells)

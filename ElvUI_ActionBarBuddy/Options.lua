@@ -116,40 +116,40 @@ local globalFadeOptions = {
 	isPlayerSpellsFrameOpen = {							--* Modifier Parent
 		name = L["Player Spells Opened"],
 		order = 50,
-		hidden = function() return not E.Retail end,
+		hidden = function() return not E.Modern end,
 	},
 	isSpellsBookOpen = {								--* Modifier
 		name = L["Spellbook Open"],
 		order = 30,
-		modifier = E.Retail,
+		modifier = E.Modern,
 		disabled = function(info)
-			if E.Retail then
-				return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or E.Retail and not E.db.abb[info[#info-3]][info[#info-2]].isPlayerSpellsFrameOpen
+			if E.Modern then
+				return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or E.Modern and not E.db.abb[info[#info-3]][info[#info-2]].isPlayerSpellsFrameOpen
 			else
 				return info[#info-2] ~= 'global' and (not E.db.abb[info[#info-2]].inheritGlobalFade or not E.db.abb[info[#info-2]].customTriggers)
 			end
 		end,
 	},
-	isSpecTabOpen = { --* Used in Retail so far			--* Modifier
+	isSpecTabOpen = { --* Modern specialization panel modifier
 		name = L["Spec Tab/Frame Open"],
 		order = 30,
-		modifier = E.Retail,
-		disabled = function(info) --* Come back to this after cata/classic compatibility
-			if E.Retail then
-				return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or E.Retail and not E.db.abb[info[#info-3]][info[#info-2]].isPlayerSpellsFrameOpen
+		modifier = E.Modern,
+		disabled = function(info)
+			if E.Modern then
+				return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or E.Modern and not E.db.abb[info[#info-3]][info[#info-2]].isPlayerSpellsFrameOpen
 			else
 				return info[#info-2] ~= 'global' and (not E.db.abb[info[#info-2]].inheritGlobalFade or not E.db.abb[info[#info-2]].customTriggers)
 			end
 		end,
-		hidden = function() return not E.Retail end,
+		hidden = function() return not E.Modern end,
 	},
 	isTalentTabOpen = {									--* Modifier
 		name = L["Talent Tab/Frame Open"],
 		order = 30,
-		modifier = E.Retail,
+		modifier = E.Modern,
 		disabled = function(info)
-			if E.Retail then
-				return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or E.Retail and not E.db.abb[info[#info-3]][info[#info-2]].isPlayerSpellsFrameOpen
+			if E.Modern then
+				return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or E.Modern and not E.db.abb[info[#info-3]][info[#info-2]].isPlayerSpellsFrameOpen
 			else
 				return info[#info-2] ~= 'global' and (not E.db.abb[info[#info-2]].inheritGlobalFade or not E.db.abb[info[#info-2]].customTriggers)
 			end
