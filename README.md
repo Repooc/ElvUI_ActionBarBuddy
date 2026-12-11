@@ -15,7 +15,7 @@ Requires **ElvUI** with its **ActionBars** module enabled. Supports official WoW
 - **Flexible display conditions:** Choose from combat, mouseover, casting, target/focus, health, taxi, vehicle, possession, location, and spellbook/talent conditions where available.
 - **Grouped mouseover:** Hovering a participating bar, button, or spell flyout reveals other participating bars with Mouseover enabled.
 - **Separate shown and faded opacity:** Set Global Fade Transparency for inactive bars. Enable Use Bar Alpha to use a bar's ElvUI Alpha setting when a trigger is active.
-- **Retail skyriding controls:** Choose which bars appear while skyriding. Remove Dragon Override lets Bar 1 keep its normal paging instead of automatically switching to the skyriding action page.
+- **Retail skyriding controls:** Choose which bars appear while skyriding. Remove Skyriding Override lets Bar 1 keep its normal paging instead of automatically switching to the skyriding action page.
 
 ## Getting started
 
@@ -32,12 +32,12 @@ While ActionBar Buddy fading is enabled for a bar, the plugin controls its fadin
 
 ### Give Bar 1 its own skyriding trigger
 
-Enable ActionBar Buddy fading on the bars you want to manage. Disable **Is Dragonriding** in the Global triggers, then enable **Custom Triggers** and **Is Dragonriding** for Bar 1. Other enabled conditions, such as combat or mouseover, can still reveal the remaining bars.
+Enable ActionBar Buddy fading on the bars you want to manage. Disable **Skyriding** in the Global triggers, then enable **Custom Triggers** and **Skyriding** for Bar 1. Other enabled conditions, such as combat or mouseover, can still reveal the remaining bars.
 
 ### Location and spellbook modifiers
 
 - **Instance:** Select the locations where the trigger applies. With no location modifiers selected, it applies inside supported instances. Select **Open World** to include areas outside instances.
-- **Player Spells Opened:** On clients with the modern player-spells window, select spellbook, specialization, or talent panels. With no panel modifiers selected, any of those panels qualifies.
+- **Player Spells Open:** On clients with the modern player-spells window, select spellbook, specialization, or talent panels. With no panel modifiers selected, any of those panels qualifies.
 - **Combat and Taxi:** Cycle through the three choices to show bars in that state, outside that state, or ignore the condition.
 
 ## Support and feedback
@@ -50,6 +50,12 @@ Found an issue or have a suggestion? Include your WoW version, ElvUI version, Ac
 - [CurseForge](https://www.curseforge.com/wow/addons/actionbar-buddy-elvui-plugin)
 
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/Repooc?style=for-the-badge&logo=github)](https://github.com/sponsors/Repooc) [![Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Drepoocreforged%26type%3Dpatrons&style=for-the-badge)](https://patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged)
+
+## Translations
+
+Every language file in `ElvUI_ActionBarBuddy/Locales` lists the same plugin-specific keys. To translate, replace `true` with a quoted translation, for example `L["Custom Triggers"] = "Your translation"`. For `ABB_CREDITS`, translate the English value. Keep the keys, format placeholders such as `%s`, and color codes unchanged. Untranslated entries display English.
+
+Shared labels already translated by ElvUI are listed as comments at the end of each file. Leave those commented out so the plugin preserves ElvUI's translations. `enUS` also covers `enGB`; `esES` and `esMX` have separate files.
 
 ## Screenshots
 

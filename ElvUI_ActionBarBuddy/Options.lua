@@ -4,7 +4,7 @@ local AB = E.ActionBars
 local ACH = E.Libs.ACH
 
 local DONATORS = {
-	'None to be displayed at this time.',
+	L["No donors to display yet."],
 }
 
 local DEVELOPERS = {
@@ -53,7 +53,7 @@ local globalFadeOptions = {
 		order = 50,
 	},
 	hasOverridebar = {
-		name = L["Have Overridebar"],
+		name = L["Has Override Bar"],
 		order = 50,
 	},
 	hasTarget = {
@@ -68,7 +68,7 @@ local globalFadeOptions = {
 		modifier = true,
 	},
 	inCombat = {
-		name = function(info) local text = L["Combat (|cff%s%s|r)"] local value = E.db.abb[info[#info-2]][info[#info-1]][info[#info]] if value == 2 then return format(text, '00FF00', L["In Combat"]) elseif value == 1 then return format(text, 'FF0000', L["Not In Combat"]) else return format(text, 'FFFF00', L["Ignore Combat"]) end end,
+		name = function(info) local text = L["Combat (|cff%s%s|r)"] local value = E.db.abb[info[#info-2]][info[#info-1]][info[#info]] if value == 2 then return format(text, '00FF00', L["In Combat"]) elseif value == 1 then return format(text, 'FF0000', L["Out of Combat"]) else return format(text, 'FFFF00', L["Ignore Combat"]) end end,
 		order = 50,
 		tristate = true,
 		get = function(info) local value = E.db.abb[info[#info-2]][info[#info-1]][info[#info]] if value == 2 then return true elseif value == 1 then return nil else return false end end,
@@ -116,7 +116,7 @@ local globalFadeOptions = {
 		disabled = function(info) return info[#info-3] ~= 'global' and (not E.db.abb[info[#info-3]].inheritGlobalFade or not E.db.abb[info[#info-3]].customTriggers) or not E.db.abb[info[#info-3]][info[#info-2]].inInstance end,
 	},
 	isPlayerSpellsFrameOpen = {							--* Modifier Parent
-		name = L["Player Spells Opened"],
+		name = L["Player Spells Open"],
 		desc = L["Show while a selected spellbook, specialization, or talent panel is open. If no panel modifiers are selected, any of these panels qualifies."],
 		order = 50,
 		hidden = function() return not E.Modern end,
@@ -134,7 +134,7 @@ local globalFadeOptions = {
 		end,
 	},
 	isSpecTabOpen = { --* Modern specialization panel modifier
-		name = L["Spec Tab/Frame Open"],
+		name = L["Specialization Panel Open"],
 		order = 30,
 		modifier = E.Modern,
 		disabled = function(info)
@@ -147,7 +147,7 @@ local globalFadeOptions = {
 		hidden = function() return not E.Modern end,
 	},
 	isTalentTabOpen = {									--* Modifier
-		name = L["Talent Tab/Frame Open"],
+		name = L["Talent Panel Open"],
 		order = 30,
 		modifier = E.Modern,
 		disabled = function(info)
@@ -166,7 +166,7 @@ local globalFadeOptions = {
 		set = SetTristateTrigger,
 	},
 	isDragonRiding = {
-		name = L["Is Dragonriding"],
+		name = L["Skyriding"],
 		order = 50,
 		hidden = function() return not E.Retail end,
 	},
@@ -231,7 +231,7 @@ local function CreateBarOptions(barKey)
 	options.args.displayTriggers = ACH:Group(L["Custom Display Triggers"], nil, 99, nil, function(info) return E.db.abb[info[#info-2]][info[#info-1]][info[#info]] end, function(info, value) E.db.abb[info[#info-2]][info[#info-1]][info[#info]] = value ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-2]) end, function(info) return not E.db.abb[info[#info-2]].inheritGlobalFade or not E.db.abb[info[#info-2]].customTriggers end)
 	options.args.displayTriggers.inline = true
 
-	options.args.inheritGlobalFade = ACH:Toggle(L["Enable ActionBar Buddy Fading"], L["Let ActionBar Buddy control this bar's fading. Use the Global display triggers unless Custom Triggers is enabled. ElvUI's Mouse Over and Inherit Global Fade settings resume when this option is disabled. ElvUI's bar visibility conditions still apply."], 1, nil, nil, nil, nil, function(info, value) E.db.abb[info[#info-1]][info[#info]] = value ABB:ToggleFade(info[#info-1]) ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-1]) end)
+	options.args.inheritGlobalFade = ACH:Toggle(L["Enable ActionBar Buddy Fading"], L["Let ActionBar Buddy control this bar's fading. Use the Global display triggers unless Custom Triggers is enabled. ElvUI's Mouseover and Inherit Global Fade settings resume when this option is disabled. ElvUI's bar visibility conditions still apply."], 1, nil, nil, nil, nil, function(info, value) E.db.abb[info[#info-1]][info[#info]] = value ABB:ToggleFade(info[#info-1]) ABB:FadeParent_OnEvent('UPDATING_OPTIONS', info[#info-1]) end)
 	options.args.inheritGlobalFade.width = 'full'
 	options.args.spacer1 = ACH:Spacer(2, 'full')
 
@@ -274,20 +274,20 @@ end
 local function GetMainCategory()
 	local rrp = E.Options.args.rrp
 	if not rrp then
-		rrp = ACH:Group('|cff00FF98Repooc Reforged|r |cffA330C9Plugins|r', nil, 6)
+		rrp = ACH:Group(format('|cff00FF98Repooc Reforged|r |cffA330C9%s|r', L["Plugins"]), nil, 6)
 		E.Options.args.rrp = rrp
 	end
 
 	-- Share the legacy library's category without replacing other plugins or Help.
 	if not rrp.args.help then
-		local help = ACH:Group('Help', nil, 99)
+		local help = ACH:Group(L["Help"], nil, 99)
 		rrp.args.help = help
-		help.args.support = ACH:Group('Support', nil, 1)
+		help.args.support = ACH:Group(L["Support"], nil, 1)
 		help.args.support.inline = true
 		local links = {
-			{ 'curse', 'AddOns on Curseforge', 'https://legacy.curseforge.com/members/repooc/projects' },
-			{ 'wago', 'AddOns on Wago', 'https://addons.wago.io/user/Repooc' },
-			{ 'discord', 'Discord', 'https://repoocreforged.dev/discord' }
+			{ 'curse', L["Addons on CurseForge"], 'https://legacy.curseforge.com/members/repooc/projects' },
+			{ 'wago', L["Addons on Wago"], 'https://addons.wago.io/user/Repooc' },
+			{ 'discord', L["Discord"], 'https://repoocreforged.dev/discord' }
 		}
 		for index, link in ipairs(links) do
 			local url = link[3]
@@ -303,9 +303,9 @@ local function GetMainCategory()
 			'Tsxy'
 		}
 		table.sort(supporters, function(a, b) return E:StripString(a) < E:StripString(b) end)
-		help.args.supporters = ACH:Group('Supporters', nil, 8)
+		help.args.supporters = ACH:Group(L["Supporters"], nil, 8)
 		help.args.supporters.inline = true
-		help.args.supporters.args.string = ACH:Description('|cff00FF98Repooc Reforged|r |cffA330C9Community|r|n'..table.concat(supporters, '|n'), 1, 'medium')
+		help.args.supporters.args.string = ACH:Description(format('|cff00FF98Repooc Reforged|r |cffA330C9%s|r|n', L["Community"])..table.concat(supporters, '|n'), 1, 'medium')
 	end
 
 	return rrp
@@ -372,7 +372,7 @@ local function configTable()
 	Help.args.support = Support
 	Support.inline = true
 	Support.args.wago = ACH:Execute(L["Wago Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://addons.wago.io/addons/actionbar-buddy-elvui-plugin') end, nil, nil, 140)
-	Support.args.curse = ACH:Execute(L["Curseforge Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-buddy-elvui-plugin') end, nil, nil, 140)
+	Support.args.curse = ACH:Execute(L["CurseForge Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-buddy-elvui-plugin') end, nil, nil, 140)
 	Support.args.git = ACH:Execute(L["Ticket Tracker"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://github.com/Repooc/ElvUI_ActionBarBuddy/issues') end, nil, nil, 140)
 	Support.args.discord = ACH:Execute(L["Discord"], nil, 3, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://repoocreforged.dev/discord') end, nil, nil, 140)
 
@@ -391,21 +391,21 @@ local function configTable()
 	Coding.inline = true
 	Coding.args.string = ACH:Description(DEVELOPER_STRING, 1, 'medium')
 
-	local Testers = ACH:Group(L["Help Testing Development Versions"], nil, 7)
+	local Testers = ACH:Group(L["Development Version Testers"], nil, 7)
 	Help.args.testers = Testers
 	Testers.inline = true
 	Testers.args.string = ACH:Description(TESTER_STRING, 1, 'medium')
 
-	local Donators = ACH:Group(L["Donators"], nil, 8)
+	local Donators = ACH:Group(L["Donors"], nil, 8)
 	Help.args.donators = Donators
 	Donators.inline = true
 	Donators.args.string = ACH:Description(DONATOR_STRING, 1, 'medium')
 
 	--! ElvUI Bar 1 Modification
 	local bar = E.Options.args.actionbar.args.playerBars.args.bar1
-	bar.args.abbuddy = ACH:Group(L["|cff00FF98ActionBar|r |cffA330C9Buddy|r"], nil, 3, nil, nil, nil, nil, not E.Retail)
+	bar.args.abbuddy = ACH:Group('|cff00FF98ActionBar|r |cffA330C9Buddy|r', nil, 3, nil, nil, nil, nil, not E.Retail)
 	bar.args.abbuddy.guiInline = true
-	bar.args.abbuddy.args.removeDragonOverride = ACH:Toggle(L["Remove Dragon Override"], L["Keep Bar 1 on its normal action page while skyriding. Vehicle, possess, shapeshift, and manual paging keep ElvUI's default priority."], 1, nil, nil, nil, function(info) return E.db.abb[info[#info]] end, function(info, value) E.db.abb[info[#info]] = value ABB:UpdateDragonRiding() end)
+	bar.args.abbuddy.args.removeDragonOverride = ACH:Toggle(L["Remove Skyriding Override"], L["Keep Bar 1 on its normal action page while skyriding. Vehicle, possess, shapeshift, and manual paging keep ElvUI's default priority."], 1, nil, nil, nil, function(info) return E.db.abb[info[#info]] end, function(info, value) E.db.abb[info[#info]] = value ABB:UpdateDragonRiding() end)
 end
 
 tinsert(ABB.Configs, configTable)
